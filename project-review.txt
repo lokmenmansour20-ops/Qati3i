@@ -1,0 +1,528 @@
+﻿QATI3I PROJECT TECHNICAL REVIEW
+
+
+========================================
+FILE: src\app\layout.tsx
+========================================
+
+
+import type { Metadata } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Ù‚Ø·ÙŠØ¹ÙŠ | Qati3i",
+  description: "Ù…Ù†ØµØ© Ù…ØªÙƒØ§Ù…Ù„Ø© Ù„Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ù…Ø²Ø§Ø±Ø¹ ÙˆØ§Ù„Ù‚Ø·Ø¹Ø§Ù†",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="ar" dir="rtl">
+      <body className="antialiased">{children}</body>
+    </html>
+  );
+}
+
+
+
+========================================
+FILE: src\app\page.tsx
+========================================
+
+
+const stats = [
+  { icon: "ðŸ‘", label: "Ø¥Ø¬Ù…Ø§Ù„ÙŠ Ø§Ù„Ø­ÙŠÙˆØ§Ù†Ø§Øª", value: "248", detail: "ÙÙŠ Ø¬Ù…ÙŠØ¹ Ø§Ù„Ø­Ø¸Ø§Ø¦Ø±", color: "bg-green-50" },
+  { icon: "ðŸ¤°", label: "Ø§Ù„Ø­ÙŠÙˆØ§Ù†Ø§Øª Ø§Ù„Ø­ÙˆØ§Ù…Ù„", value: "36", detail: "ØªØ­ØªØ§Ø¬ Ø¥Ù„Ù‰ Ù…ØªØ§Ø¨Ø¹Ø©", color: "bg-amber-50" },
+  { icon: "ðŸ¥›", label: "Ø¥Ù†ØªØ§Ø¬ Ø§Ù„Ø­Ù„ÙŠØ¨", value: "128 Ù„ØªØ±", detail: "Ø§Ù„Ø¥Ù†ØªØ§Ø¬ Ø§Ù„ÙŠÙˆÙ…ÙŠ", color: "bg-blue-50" },
+  { icon: "ðŸŒ¾", label: "Ù…Ø®Ø²ÙˆÙ† Ø§Ù„Ø£Ø¹Ù„Ø§Ù", value: "1,250 ÙƒØº", detail: "Ø§Ù„ÙƒÙ…ÙŠØ© Ø§Ù„Ù…ØªØ§Ø­Ø©", color: "bg-orange-50" },
+];
+
+const menu = [
+  ["âŒ‚", "Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©"],
+  ["ðŸ‘", "Ø§Ù„Ø­ÙŠÙˆØ§Ù†Ø§Øª"],
+  ["â™¡", "Ø§Ù„ØµØ­Ø© ÙˆØ§Ù„Ø¨ÙŠØ·Ø±Ø©"],
+  ["â™§", "Ø§Ù„ØªÙƒØ§Ø«Ø± ÙˆØ§Ù„ÙˆÙ„Ø§Ø¯Ø§Øª"],
+  ["ðŸŒ¾", "Ø§Ù„Ø£Ø¹Ù„Ø§Ù ÙˆØ§Ù„ØªØºØ°ÙŠØ©"],
+  ["â–¤", "Ø§Ù„Ø¥Ù†ØªØ§Ø¬ ÙˆØ§Ù„Ù…Ø¨ÙŠØ¹Ø§Øª"],
+  ["Ø¯.Øª", "Ø§Ù„Ù…Ø§Ù„ÙŠØ© ÙˆØ§Ù„Ø­Ø³Ø§Ø¨Ø§Øª"],
+  ["â–¥", "Ø§Ù„ØªÙ‚Ø§Ø±ÙŠØ±"],
+];
+
+const activities = [
+  ["ðŸ‘", "Ø¥Ø¶Ø§ÙØ© Ø­ÙŠÙˆØ§Ù† Ø¬Ø¯ÙŠØ¯", "Ù†Ø¹Ø¬Ø© Ø±Ù‚Ù… Q-0249", "Ù…Ù†Ø° 20 Ø¯Ù‚ÙŠÙ‚Ø©"],
+  ["ðŸ’‰", "ØªØ³Ø¬ÙŠÙ„ Ø¹Ù…Ù„ÙŠØ© ØªÙ„Ù‚ÙŠØ­", "Ø§Ù„Ø­Ø¸ÙŠØ±Ø© Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©", "Ù…Ù†Ø° Ø³Ø§Ø¹Ø©"],
+  ["ðŸŒ¾", "ØªØ³Ø¬ÙŠÙ„ Ø§Ø³ØªÙ‡Ù„Ø§Ùƒ Ø§Ù„Ø¹Ù„Ù", "45 ÙƒØº Ù…Ù† Ø§Ù„Ø¹Ù„Ù Ø§Ù„Ù…Ø±ÙƒØ²", "Ø§Ù„ÙŠÙˆÙ… 09:30"],
+];
+
+const reminders = [
+  ["Ù…ÙˆØ¹Ø¯ ØªÙ„Ù‚ÙŠØ­", "5 Ø­ÙŠÙˆØ§Ù†Ø§Øª â€” ØºØ¯Ø§Ù‹", "border-amber-400"],
+  ["Ù…ØªØ§Ø¨Ø¹Ø© Ø­Ø§Ù„Ø© ØµØ­ÙŠØ©", "Ø­ÙŠÙˆØ§Ù† ÙˆØ§Ø­Ø¯ ÙŠØ­ØªØ§Ø¬ Ø¥Ù„Ù‰ ÙØ­Øµ", "border-red-400"],
+  ["Ù…Ø®Ø²ÙˆÙ† Ø§Ù„Ø£Ø¹Ù„Ø§Ù", "ØªØ­Ù‚Ù‚ Ù…Ù† Ø§Ù„ÙƒÙ…ÙŠØ© Ø§Ù„Ù…ØªØ¨Ù‚ÙŠØ©", "border-blue-400"],
+];
+
+export default function Home() {
+  return (
+    <main dir="rtl" className="min-h-screen bg-[#F8FAFC] text-[#1E293B]">
+      <aside className="fixed right-0 top-0 z-30 hidden h-screen w-64 flex-col bg-[#14532D] p-5 text-white lg:flex">
+        <div className="mb-10 flex items-center gap-3">
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-white text-2xl text-[#14532D]">ðŸ‘</div>
+          <div>
+            <div className="text-2xl font-extrabold">Ù‚Ø·ÙŠØ¹ÙŠ</div>
+            <div className="text-xs text-green-100">Qati3i Â· Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ù…Ø²Ø±Ø¹Ø©</div>
+          </div>
+        </div>
+
+        <p className="mb-3 text-xs font-bold text-green-200">Ø§Ù„Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©</p>
+        <nav className="flex flex-col gap-2">
+          {menu.map(([icon, label, href], index) => (
+  <a key={label} href={href} className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition ${index === 0 ? "bg-white font-bold text-[#14532D]" : "text-green-50 hover:bg-white/10"}`}>
+              <span className="w-6 text-center text-lg">{icon}</span>
+              {label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="mt-auto rounded-2xl border border-white/15 bg-white/10 p-4">
+          <div className="mb-2 text-sm font-bold">Ù…Ø±ÙƒØ² Ø§Ù„Ù…Ø³Ø§Ø¹Ø¯Ø©</div>
+          <p className="text-xs leading-6 text-green-100">Ù†Ø³Ø§Ø¹Ø¯Ùƒ Ø¹Ù„Ù‰ Ø¥Ø¯Ø§Ø±Ø© Ù…Ø²Ø±Ø¹ØªÙƒ Ø¨Ø³Ù‡ÙˆÙ„Ø©.</p>
+        </div>
+      </aside>
+
+      <div className="min-h-screen lg:mr-64">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur md:px-8">
+          <div>
+            <p className="text-xs text-slate-500">Ù…Ø³Ø§Ø­Ø© Ø§Ù„Ø¹Ù…Ù„ / Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©</p>
+            <h1 className="mt-1 text-lg font-extrabold">Ù„ÙˆØ­Ø© Ø§Ù„ØªØ­ÙƒÙ…</h1>
+          </div>
+          <div className="flex items-center gap-3">
+            <button aria-label="Ø§Ù„ØªÙ†Ø¨ÙŠÙ‡Ø§Øª" className="relative grid h-10 w-10 place-items-center rounded-xl bg-slate-100 text-lg">
+              ðŸ””
+              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500" />
+            </button>
+            <div className="hidden sm:block">
+              <p className="text-sm font-bold">Ø§Ù„Ù…Ø±Ø¨ÙŠ</p>
+              <p className="text-xs text-slate-500">Ù…Ø¯ÙŠØ± Ø§Ù„Ù…Ø²Ø±Ø¹Ø©</p>
+            </div>
+            <div className="grid h-10 w-10 place-items-center rounded-full bg-green-100 font-bold text-[#14532D]">Ù…</div>
+          </div>
+        </header>
+
+        <div className="space-y-6 p-4 pb-24 md:p-8 md:pb-8">
+          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-l from-[#14532D] to-[#23834B] p-6 text-white md:p-8">
+            <div className="relative z-10 max-w-xl">
+              <p className="mb-2 text-sm text-green-100">Ù…Ø±Ø­Ø¨Ø§Ù‹ Ø¨Ùƒ</p>
+              <h2 className="text-2xl font-extrabold md:text-3xl">Ø£Ù‡Ù„Ø§Ù‹ Ø¨Ùƒ ÙÙŠ Ù‚Ø·ÙŠØ¹ÙŠ ðŸ‘‹</h2>
+              <p className="mt-3 text-sm leading-7 text-green-50">ØªØ§Ø¨Ø¹ Ù‚Ø·ÙŠØ¹Ùƒ ÙˆÙ…Ø²Ø±Ø¹ØªÙƒ Ù…Ù† Ù…ÙƒØ§Ù† ÙˆØ§Ø­Ø¯. ÙƒÙ„ ØªÙØ§ØµÙŠÙ„ Ø§Ù„Ø¹Ù…Ù„ Ø§Ù„ÙŠÙˆÙ…ÙŠ Ø£ØµØ¨Ø­Øª Ø£Ù‚Ø±Ø¨ ÙˆØ£Ø³Ù‡Ù„.</p>
+              <button className="mt-5 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#14532D]">Ø¹Ø±Ø¶ ØªÙØ§ØµÙŠÙ„ Ø§Ù„Ù…Ø²Ø±Ø¹Ø©</button>
+            </div>
+            <div className="pointer-events-none absolute -left-5 -top-10 text-[150px] opacity-15">ðŸ‘</div>
+          </section>
+
+          <section>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-extrabold">Ù…Ù„Ø®Øµ Ø§Ù„Ù…Ø²Ø±Ø¹Ø©</h2>
+                <p className="mt-1 text-xs text-slate-500">Ù†Ø¸Ø±Ø© Ø³Ø±ÙŠØ¹Ø© Ø¹Ù„Ù‰ Ø£Ù‡Ù… Ø§Ù„Ù…Ø¤Ø´Ø±Ø§Øª</p>
+              </div>
+              <span className="rounded-lg bg-green-50 px-3 py-2 text-xs font-semibold text-green-800">Ø¨ÙŠØ§Ù†Ø§Øª ØªØ¬Ø±ÙŠØ¨ÙŠØ©</span>
+            </div>
+            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+              {stats.map((stat) => (
+                <article key={stat.label} className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm md:p-5">
+                  <div className={`grid h-10 w-10 place-items-center rounded-xl text-xl ${stat.color}`}>{stat.icon}</div>
+                  <p className="mt-4 text-2xl font-extrabold md:text-3xl">{stat.value}</p>
+                  <p className="mt-1 text-sm font-bold">{stat.label}</p>
+                  <p className="mt-1 text-xs text-slate-500">{stat.detail}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section className="grid gap-5 xl:grid-cols-3">
+            <article className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm xl:col-span-2">
+              <h2 className="font-extrabold">Ù…ØªØ§Ø¨Ø¹Ø© Ø§Ù„Ø¥Ù†ØªØ§Ø¬</h2>
+              <p className="mt-1 text-xs text-slate-500">Ø¥Ù†ØªØ§Ø¬ Ø§Ù„Ø­Ù„ÙŠØ¨ â€” Ù…Ø«Ø§Ù„ ØªÙˆØ¶ÙŠØ­ÙŠ</p>
+              <div className="mt-8 flex h-44 items-end justify-around gap-3 border-b border-slate-100 px-2">
+                {[48, 68, 55, 82, 65, 92, 75].map((height, index) => (
+                  <div key={index} className="flex h-full flex-1 flex-col items-center justify-end gap-2">
+                    <div className="w-full max-w-12 rounded-t-lg bg-[#16A34A]" style={{ height: `${height}%` }} />
+                    <span className="pb-2 text-xs text-slate-400">{["Ø³", "Ø­", "Ù†", "Ø«", "Ø±", "Ø®", "Ø¬"][index]}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-4 text-center text-xs text-slate-500">Ø±Ø³Ù… ØªØ¬Ø±ÙŠØ¨ÙŠ â€” Ø³ÙŠØ±ØªØ¨Ø· Ø¨Ø³Ø¬Ù„Ø§Øª Ø§Ù„Ø¥Ù†ØªØ§Ø¬ Ù„Ø§Ø­Ù‚Ø§Ù‹</p>
+            </article>
+
+            <article className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+              <h2 className="font-extrabold">Ø§Ù„ØªÙ†Ø¨ÙŠÙ‡Ø§Øª Ø§Ù„Ù‚Ø§Ø¯Ù…Ø©</h2>
+              <p className="mt-1 text-xs text-slate-500">Ø£Ù…ÙˆØ± ØªØ³ØªØ­Ù‚ Ø§Ù„Ù…ØªØ§Ø¨Ø¹Ø©</p>
+              <div className="mt-5 space-y-3">
+                {reminders.map(([title, detail, color]) => (
+                  <div key={title} className={`rounded-xl border-r-4 bg-slate-50 p-3 ${color}`}>
+                    <p className="text-sm font-bold">{title}</p>
+                    <p className="mt-1 text-xs text-slate-500">{detail}</p>
+                  </div>
+                ))}
+              </div>
+            </article>
+          </section>
+
+          <section className="grid gap-5 xl:grid-cols-3">
+            <article className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm xl:col-span-2">
+              <h2 className="font-extrabold">Ø¢Ø®Ø± Ø§Ù„Ø£Ù†Ø´Ø·Ø©</h2>
+              <div className="mt-4 divide-y divide-slate-100">
+                {activities.map(([icon, title, detail, time]) => (
+                  <div key={title} className="flex items-center gap-3 py-4">
+                    <div className="grid h-11 w-11 place-items-center rounded-xl bg-green-50 text-xl">{icon}</div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-bold">{title}</p>
+                      <p className="mt-1 text-xs text-slate-500">{detail}</p>
+                    </div>
+                    <p className="whitespace-nowrap text-xs text-slate-400">{time}</p>
+                  </div>
+                ))}
+              </div>
+            </article>
+
+            <article className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+              <h2 className="font-extrabold">Ø¥Ø¬Ø±Ø§Ø¡Ø§Øª Ø³Ø±ÙŠØ¹Ø©</h2>
+              <p className="mt-1 text-xs text-slate-500">Ø§Ø®ØªØµØ§Ø±Ø§Øª Ù„Ù„Ø¹Ù…Ù„ÙŠØ§Øª Ø§Ù„ÙŠÙˆÙ…ÙŠØ©</p>
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                {[
+                  ["ï¼‹", "Ø¥Ø¶Ø§ÙØ© Ø­ÙŠÙˆØ§Ù†"],
+                  ["â™¡", "ØªØ³Ø¬ÙŠÙ„ Ø¹Ù„Ø§Ø¬"],
+                  ["ðŸŒ¾", "Ø¥Ø¶Ø§ÙØ© Ø¹Ù„Ù"],
+                  ["Ø¯.Øª", "ØªØ³Ø¬ÙŠÙ„ Ù…ØµØ±ÙˆÙ"],
+                ].map(([icon, label]) => (
+                  <button key={label} className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl border border-slate-200 p-3 text-sm font-bold transition hover:border-green-500 hover:bg-green-50">
+                    <span className="text-2xl text-green-700">{icon}</span>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </article>
+          </section>
+
+          <footer className="rounded-2xl bg-green-50 px-4 py-3 text-center text-xs leading-6 text-green-900">
+            ðŸ›¡ï¸ Ù‚Ø·ÙŠØ¹ÙŠ â€” Ø³ØªØ¸Ù‡Ø± Ø­Ø§Ù„Ø© Ø§Ù„Ù…Ø²Ø§Ù…Ù†Ø© ÙˆØ§Ù„Ù†Ø³Ø® Ø§Ù„Ø§Ø­ØªÙŠØ§Ø·ÙŠ Ø¨Ø¹Ø¯ Ø±Ø¨Ø· Ø§Ù„Ø®Ø¯Ù…Ø§Øª.
+          </footer>
+        </div>
+      </div>
+
+     const menu = [
+  ["âŒ‚", "Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ©", "/"],
+  ["ðŸ‘", "Ø§Ù„Ø­ÙŠÙˆØ§Ù†Ø§Øª", "/animals"],
+  ["â™¡", "Ø§Ù„ØµØ­Ø© ÙˆØ§Ù„Ø¨ÙŠØ·Ø±Ø©", "/health"],
+  ["â™§", "Ø§Ù„ØªÙƒØ§Ø«Ø± ÙˆØ§Ù„ÙˆÙ„Ø§Ø¯Ø§Øª", "/breeding"],
+  ["ðŸŒ¾", "Ø§Ù„Ø£Ø¹Ù„Ø§Ù ÙˆØ§Ù„ØªØºØ°ÙŠØ©", "/feeding"],
+  ["â–¤", "Ø§Ù„Ø¥Ù†ØªØ§Ø¬ ÙˆØ§Ù„Ù…Ø¨ÙŠØ¹Ø§Øª", "/production"],
+  ["Ø¯.Øª", "Ø§Ù„Ù…Ø§Ù„ÙŠØ© ÙˆØ§Ù„Ø­Ø³Ø§Ø¨Ø§Øª", "/finance"],
+  ["â–¥", "Ø§Ù„ØªÙ‚Ø§Ø±ÙŠØ±", "/reports"],
+];
+    </main>
+  );
+}
+
+
+
+========================================
+FILE: src\app\animals\page.tsx
+========================================
+
+
+"use client";
+
+import { useMemo, useState } from "react";
+
+const animals = [
+  { id: "Q-0001", name: "Ù†Ø¹Ø¬Ø© 01", species: "Ø£ØºÙ†Ø§Ù…", breed: "Ø¨Ø±Ù‚ÙŠ", gender: "Ø£Ù†Ø«Ù‰", age: "3 Ø³Ù†ÙˆØ§Øª", status: "Ù†Ø´Ø·" },
+  { id: "Q-0002", name: "ÙƒØ¨Ø´ 02", species: "Ø£ØºÙ†Ø§Ù…", breed: "Ø¨Ø±Ù‚ÙŠ", gender: "Ø°ÙƒØ±", age: "Ø³Ù†ØªØ§Ù†", status: "Ù†Ø´Ø·" },
+  { id: "Q-0003", name: "Ø¹Ù†Ø²Ø© 03", species: "Ù…Ø§Ø¹Ø²", breed: "Ù…Ø­Ù„ÙŠ", gender: "Ø£Ù†Ø«Ù‰", age: "Ø³Ù†Ø©", status: "Ù†Ø´Ø·" },
+  { id: "Q-0004", name: "Ø¨Ù‚Ø±Ø© 04", species: "Ø£Ø¨Ù‚Ø§Ø±", breed: "Ù…Ø­Ù„ÙŠ", gender: "Ø£Ù†Ø«Ù‰", age: "4 Ø³Ù†ÙˆØ§Øª", status: "Ø­Ø¬Ø± ØµØ­ÙŠ" },
+  { id: "Q-0005", name: "Ù†Ø¹Ø¬Ø© 05", species: "Ø£ØºÙ†Ø§Ù…", breed: "Ø¨Ø±Ù‚ÙŠ", gender: "Ø£Ù†Ø«Ù‰", age: "Ø³Ù†ØªØ§Ù†", status: "Ù†Ø´Ø·" },
+];
+
+export default function AnimalsPage() {
+  const [search, setSearch] = useState("");
+  const [species, setSpecies] = useState("Ø§Ù„ÙƒÙ„");
+  const [status, setStatus] = useState("Ø§Ù„ÙƒÙ„");
+
+  const filteredAnimals = useMemo(() => {
+    return animals.filter((animal) => {
+      const matchesSearch =
+        `${animal.id} ${animal.name} ${animal.breed}`
+          .toLowerCase()
+          .includes(search.toLowerCase());
+
+      const matchesSpecies =
+        species === "Ø§Ù„ÙƒÙ„" || animal.species === species;
+
+      const matchesStatus =
+        status === "Ø§Ù„ÙƒÙ„" || animal.status === status;
+
+      return matchesSearch && matchesSpecies && matchesStatus;
+    });
+  }, [search, species, status]);
+
+  return (
+    <main dir="rtl" className="min-h-screen bg-[#F8FAFC] p-4 text-[#1E293B] md:p-8">
+      <div className="mx-auto max-w-7xl space-y-6">
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <a href="/" className="text-sm text-green-700">Ø§Ù„Ø±Ø¦ÙŠØ³ÙŠØ© â†</a>
+            <h1 className="mt-2 text-2xl font-extrabold">Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ø­ÙŠÙˆØ§Ù†Ø§Øª</h1>
+            <p className="mt-2 text-sm text-slate-500">
+              Ù…ØªØ§Ø¨Ø¹Ø© Ø§Ù„Ø­ÙŠÙˆØ§Ù†Ø§Øª ÙˆØ¨ÙŠØ§Ù†Ø§ØªÙ‡Ø§ Ø§Ù„Ø£Ø³Ø§Ø³ÙŠØ©
+            </p>
+          </div>
+
+          <button
+            onClick={() => alert("Ø³ÙŠØªÙ… Ø¨Ù†Ø§Ø¡ Ù†Ù…ÙˆØ°Ø¬ Ø¥Ø¶Ø§ÙØ© Ø§Ù„Ø­ÙŠÙˆØ§Ù† ÙÙŠ Ø§Ù„Ø®Ø·ÙˆØ© Ø§Ù„ØªØ§Ù„ÙŠØ©")}
+            className="rounded-xl bg-[#14532D] px-5 py-3 text-sm font-bold text-white hover:bg-[#166534]"
+          >
+            + Ø¥Ø¶Ø§ÙØ© Ø­ÙŠÙˆØ§Ù†
+          </button>
+        </header>
+
+        <section className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Ø¹Ø¯Ø¯ Ø§Ù„Ù†ØªØ§Ø¦Ø¬ Ø§Ù„Ù…Ø¹Ø±ÙˆØ¶Ø©</p>
+            <p className="mt-2 text-2xl font-extrabold">{filteredAnimals.length}</p>
+          </div>
+          <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">Ø§Ù„Ø­ÙŠÙˆØ§Ù†Ø§Øª Ø§Ù„Ù†Ø´Ø·Ø©</p>
+            <p className="mt-2 text-2xl font-extrabold text-green-700">
+              {animals.filter((a) => a.status === "Ù†Ø´Ø·").length}
+            </p>
+          </div>
+          <div className="col-span-2 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm md:col-span-1">
+            <p className="text-xs text-slate-500">Ø­ÙŠÙˆØ§Ù†Ø§Øª ÙÙŠ Ø§Ù„Ø­Ø¬Ø± Ø§Ù„ØµØ­ÙŠ</p>
+            <p className="mt-2 text-2xl font-extrabold text-amber-600">
+              {animals.filter((a) => a.status === "Ø­Ø¬Ø± ØµØ­ÙŠ").length}
+            </p>
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+          <h2 className="mb-4 font-bold">Ø§Ù„Ø¨Ø­Ø« ÙˆØ§Ù„ØªØµÙÙŠØ©</h2>
+          <div className="grid gap-3 md:grid-cols-3">
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Ø§Ø¨Ø­Ø« Ø¨Ø§Ù„Ø±Ù‚Ù… Ø£Ùˆ Ø§Ù„Ø§Ø³Ù… Ø£Ùˆ Ø§Ù„Ø³Ù„Ø§Ù„Ø©..."
+              className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-green-600"
+            />
+
+            <select
+              value={species}
+              onChange={(event) => setSpecies(event.target.value)}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm"
+            >
+              <option>Ø§Ù„ÙƒÙ„</option>
+              <option>Ø£ØºÙ†Ø§Ù…</option>
+              <option>Ù…Ø§Ø¹Ø²</option>
+              <option>Ø£Ø¨Ù‚Ø§Ø±</option>
+              <option>Ø¥Ø¨Ù„</option>
+              <option>Ø®ÙŠÙˆÙ„</option>
+            </select>
+
+            <select
+              value={status}
+              onChange={(event) => setStatus(event.target.value)}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm"
+            >
+              <option>Ø§Ù„ÙƒÙ„</option>
+              <option>Ù†Ø´Ø·</option>
+              <option>Ø­Ø¬Ø± ØµØ­ÙŠ</option>
+            </select>
+          </div>
+        </section>
+
+        <section className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
+          <div className="border-b border-slate-100 p-5">
+            <h2 className="font-extrabold">Ù‚Ø§Ø¦Ù…Ø© Ø§Ù„Ø­ÙŠÙˆØ§Ù†Ø§Øª</h2>
+            <p className="mt-1 text-xs text-slate-500">
+              Ø¨ÙŠØ§Ù†Ø§Øª ØªÙˆØ¶ÙŠØ­ÙŠØ© ÙˆÙ„ÙŠØ³Øª Ø³Ø¬Ù„Ø§Øª Ø­Ù‚ÙŠÙ‚ÙŠØ©
+            </p>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[700px] text-right text-sm">
+              <thead className="bg-slate-50 text-xs text-slate-500">
+                <tr>
+                  <th className="p-4">Ø§Ù„Ù…Ø¹Ø±Ù</th>
+                  <th className="p-4">Ø§Ù„Ø§Ø³Ù…</th>
+                  <th className="p-4">Ø§Ù„Ù†ÙˆØ¹</th>
+                  <th className="p-4">Ø§Ù„Ø³Ù„Ø§Ù„Ø©</th>
+                  <th className="p-4">Ø§Ù„Ø¬Ù†Ø³</th>
+                  <th className="p-4">Ø§Ù„Ø¹Ù…Ø±</th>
+                  <th className="p-4">Ø§Ù„Ø­Ø§Ù„Ø©</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredAnimals.map((animal) => (
+                  <tr key={animal.id} className="border-t border-slate-100 hover:bg-green-50/40">
+                    <td className="p-4 font-bold text-green-800">{animal.id}</td>
+                    <td className="p-4 font-semibold">{animal.name}</td>
+                    <td className="p-4">{animal.species}</td>
+                    <td className="p-4">{animal.breed}</td>
+                    <td className="p-4">{animal.gender}</td>
+                    <td className="p-4">{animal.age}</td>
+                    <td className="p-4">
+                      <span className={`rounded-full px-3 py-1 text-xs font-bold ${animal.status === "Ù†Ø´Ø·" ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}>
+                        {animal.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+                {filteredAnimals.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="p-8 text-center text-slate-500">
+                      Ù„Ø§ ØªÙˆØ¬Ø¯ Ø­ÙŠÙˆØ§Ù†Ø§Øª ØªØ·Ø§Ø¨Ù‚ Ø§Ù„Ø¨Ø­Ø«.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}
+
+
+
+========================================
+FILE: src\app\globals.css
+========================================
+
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+
+
+========================================
+FILE: tsconfig.json
+========================================
+
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": ["node_modules"]
+}
+
+
+
+========================================
+FILE: package.json
+========================================
+
+{
+  "name": "qati3i",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  },
+  "packageManager": "pnpm@12.26.0"
+}
+
+
+
+========================================
+FILE: next.config.ts
+========================================
+
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  /* config options here */
+  cacheComponents: true,
+  partialPrefetching: true,
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+};
+
+export default nextConfig;
+
