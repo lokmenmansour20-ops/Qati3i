@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useApp } from "./AppProvider";
@@ -23,7 +23,7 @@ const navItems: NavItem[] = [
   { href: "/reports", icon: "📊", labelAr: "التقارير والنسخ", labelFr: "Rapports", mobilePrimary: true },
 ];
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+function AppShellContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { lang, setLang, theme, toggleTheme, notifications, unreadCount, markAllRead, t } = useApp();
   const [notifOpen, setNotifOpen] = useState(false);
@@ -230,5 +230,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </nav>
     </div>
+  );
+}
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950" />}>
+      <AppShellContent>{children}</AppShellContent>
+    </Suspense>
   );
 }
