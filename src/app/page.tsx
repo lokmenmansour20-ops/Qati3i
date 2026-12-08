@@ -5,7 +5,6 @@ const stats = [
   { icon: "🥛", label: "إنتاج الحليب", value: "128 لتر", detail: "الإنتاج اليومي", color: "bg-blue-50" },
   { icon: "🌾", label: "مخزون الأعلاف", value: "1,250 كغ", detail: "الكمية المتاحة", color: "bg-orange-50" },
 ];
-      {/* menu items */ null}
 
 const activities = [
   ["🐑", "إضافة حيوان جديد", "نعجة رقم Q-0249", "منذ 20 دقيقة"],
@@ -168,10 +167,10 @@ export default function Home() {
           </footer>
         </div>
       </div>
-      {/* menu items */ null}
     </main>
   );
 }
+
 
 
 
