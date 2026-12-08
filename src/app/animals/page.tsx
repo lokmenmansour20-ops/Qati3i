@@ -1,5 +1,6 @@
+﻿"use client";
+import Link from "next/link";
 
-"use client";
 
 import { useMemo, useState } from "react";
 
@@ -38,7 +39,7 @@ export default function AnimalsPage() {
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <a href="/" className="text-sm text-green-700">الرئيسية ←</a>
+            <Link href="/" className="text-sm text-green-700">الرئيسية ←</Link>
             <h1 className="mt-2 text-2xl font-extrabold">إدارة الحيوانات</h1>
             <p className="mt-2 text-sm text-slate-500">
               متابعة الحيوانات وبياناتها الأساسية
@@ -159,3 +160,5 @@ export default function AnimalsPage() {
     </main>
   );
 }
+
+

@@ -1,21 +1,11 @@
-
+﻿
 const stats = [
   { icon: "🐑", label: "إجمالي الحيوانات", value: "248", detail: "في جميع الحظائر", color: "bg-green-50" },
   { icon: "🤰", label: "الحيوانات الحوامل", value: "36", detail: "تحتاج إلى متابعة", color: "bg-amber-50" },
   { icon: "🥛", label: "إنتاج الحليب", value: "128 لتر", detail: "الإنتاج اليومي", color: "bg-blue-50" },
   { icon: "🌾", label: "مخزون الأعلاف", value: "1,250 كغ", detail: "الكمية المتاحة", color: "bg-orange-50" },
 ];
-
-const menu = [
-  ["⌂", "الرئيسية"],
-  ["🐑", "الحيوانات"],
-  ["♡", "الصحة والبيطرة"],
-  ["♧", "التكاثر والولادات"],
-  ["🌾", "الأعلاف والتغذية"],
-  ["▤", "الإنتاج والمبيعات"],
-  ["د.ت", "المالية والحسابات"],
-  ["▥", "التقارير"],
-];
+      {/* menu items */ null}
 
 const activities = [
   ["🐑", "إضافة حيوان جديد", "نعجة رقم Q-0249", "منذ 20 دقيقة"],
@@ -30,6 +20,7 @@ const reminders = [
 ];
 
 export default function Home() {
+  const menu: Array<[string, string, string]> = [["⌂", "الرئيسية", "/"], ["🐾", "الحيوانات", "/animals"], ["♡", "الصحة والبيطرة", "/health"], ["♧", "التكاثر والولادات", "/breeding"], ["🌾", "الأعلاف والتغذية", "/feeding"], ["▤", "الإنتاج والمبيعات", "/production"], ["د.ت", "المالية والحسابات", "/finance"], ["▥", "التقارير", "/reports"]];
   return (
     <main dir="rtl" className="min-h-screen bg-[#F8FAFC] text-[#1E293B]">
       <aside className="fixed right-0 top-0 z-30 hidden h-screen w-64 flex-col bg-[#14532D] p-5 text-white lg:flex">
@@ -177,17 +168,10 @@ export default function Home() {
           </footer>
         </div>
       </div>
-
-     const menu = [
-  ["⌂", "الرئيسية", "/"],
-  ["🐑", "الحيوانات", "/animals"],
-  ["♡", "الصحة والبيطرة", "/health"],
-  ["♧", "التكاثر والولادات", "/breeding"],
-  ["🌾", "الأعلاف والتغذية", "/feeding"],
-  ["▤", "الإنتاج والمبيعات", "/production"],
-  ["د.ت", "المالية والحسابات", "/finance"],
-  ["▥", "التقارير", "/reports"],
-];
+      {/* menu items */ null}
     </main>
   );
 }
+
+
+
