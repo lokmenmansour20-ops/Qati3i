@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useSyncExternalStore } from "react";
 
 export type Lang = "ar" | "fr";
 export type Theme = "light" | "dark";
@@ -38,8 +38,8 @@ const initialNotifications: AppNotification[] = [
   },
   {
     id: "n2",
-    titleAr: "موعد فطام 3 مواليد في الحظيرة B خلال يومين",
-    titleFr: "Sevrage de 3 agneaux (Enclos B) dans 2 jours",
+    titleAr: "موعد فطام الحمل Q-0102 خلال يومين",
+    titleFr: "Sevrage de l'agneau Q-0102 dans 2 jours",
     timeAr: "اليوم 08:00",
     timeFr: "Aujourd'hui 08:00",
     read: false,
@@ -56,29 +56,61 @@ const initialNotifications: AppNotification[] = [
   },
 ];
 
-function getInitialLang(): Lang {
-  if (typeof window === "undefined") return "ar";
-  const saved = window.localStorage.getItem("qati3i_lang");
-  return saved === "fr" ? "fr" : "ar";
+const listeners = new Set<() => void>();
+function subscribe(cb: () => void) {
+  listeners.add(cb);
+  return () => listeners.delete(cb);
+}
+function notify() {
+  listeners.forEach((cb) => cb());
 }
 
-function getInitialTheme(): Theme {
+function getLangSnapshot(): Lang {
+  if (typeof window === "undefined") return "ar";
+  return window.localStorage.getItem("qati3i_lang") === "fr" ? "fr" : "ar";
+}
+function getLangServer(): Lang {
+  return "ar";
+}
+
+function getThemeSnapshot(): Theme {
   if (typeof window === "undefined") return "light";
-  const saved = window.localStorage.getItem("qati3i_theme");
-  return saved === "dark" ? "dark" : "light";
+  return window.localStorage.getItem("qati3i_theme") === "dark" ? "dark" : "light";
+}
+function getThemeServer(): Theme {
+  return "light";
+}
+
+let cachedNotifsRaw = "";
+let cachedNotifs: AppNotification[] = initialNotifications;
+
+function getNotifsSnapshot(): AppNotification[] {
+  if (typeof window === "undefined") return initialNotifications;
+  const raw = window.localStorage.getItem("qati3i_notifs") || "";
+  if (raw !== cachedNotifsRaw) {
+    cachedNotifsRaw = raw;
+    try {
+      cachedNotifs = raw ? (JSON.parse(raw) as AppNotification[]) : initialNotifications;
+    } catch {
+      cachedNotifs = initialNotifications;
+    }
+  }
+  return cachedNotifs;
+}
+function getNotifsServer(): AppNotification[] {
+  return initialNotifications;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(getInitialLang);
-  const [theme, setThemeState] = useState<Theme>(getInitialTheme);
-  const [notifications, setNotifications] = useState<AppNotification[]>(initialNotifications);
+  const lang = useSyncExternalStore(subscribe, getLangSnapshot, getLangServer);
+  const theme = useSyncExternalStore(subscribe, getThemeSnapshot, getThemeServer);
+  const notifications = useSyncExternalStore(subscribe, getNotifsSnapshot, getNotifsServer);
 
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    window.localStorage.setItem("qati3i_lang", lang);
   }, [lang]);
 
   useEffect(() => {
@@ -87,13 +119,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     } else {
       document.documentElement.classList.remove("dark");
     }
-    window.localStorage.setItem("qati3i_theme", theme);
   }, [theme]);
 
-  const setLang = (newLang: Lang) => setLangState(newLang);
-  const toggleTheme = () => setThemeState((prev) => (prev === "light" ? "dark" : "light"));
-  const markAllRead = () =>
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+  const setLang = (newLang: Lang) => {
+    window.localStorage.setItem("qati3i_lang", newLang);
+    notify();
+  };
+
+  const toggleTheme = () => {
+    const next: Theme = theme === "light" ? "dark" : "light";
+    window.localStorage.setItem("qati3i_theme", next);
+    notify();
+  };
+
+  const markAllRead = () => {
+    const updated = notifications.map((n) => ({ ...n, read: true }));
+    window.localStorage.setItem("qati3i_notifs", JSON.stringify(updated));
+    notify();
+  };
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const t = (ar: string, fr: string) => (lang === "ar" ? ar : fr);

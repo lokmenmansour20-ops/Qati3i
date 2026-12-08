@@ -1,95 +1,32 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
 import { useApp } from "@/components/AppProvider";
-
-interface BreedingItem {
-  id: string;
-  animalId: string;
-  animalNameAr: string;
-  animalNameFr: string;
-  stageAr: string;
-  stageFr: string;
-  remainingAr: string;
-  remainingFr: string;
-  weaned?: boolean;
-}
-
-const initialItems: BreedingItem[] = [
-  {
-    id: "b1",
-    animalId: "Q-0001",
-    animalNameAr: "نعجة 01",
-    animalNameFr: "Brebis 01",
-    stageAr: "حامل — عد تنازلي للإنجاب",
-    stageFr: "Gestante — mise bas proche",
-    remainingAr: "متبقي 4 أيام",
-    remainingFr: "Dans 4 jours",
-  },
-  {
-    id: "b2",
-    animalId: "Q-0102",
-    animalNameAr: "حمل 102",
-    animalNameFr: "Agneau 102",
-    stageAr: "قرب موعد الفطام",
-    stageFr: "Sevrage proche",
-    remainingAr: "متبقي يومان",
-    remainingFr: "Dans 2 jours",
-    weaned: false,
-  },
-  {
-    id: "b3",
-    animalId: "Q-0018",
-    animalNameAr: "أنثى 18",
-    animalNameFr: "Femelle 18",
-    stageAr: "وصول عمر / وقت التزاوج",
-    stageFr: "Âge / fenêtre de saillie",
-    remainingAr: "جاهزة للمتابعة",
-    remainingFr: "À surveiller",
-  },
-];
+import { useFarm } from "@/components/FarmDataProvider";
 
 export default function BreedingPage() {
   const { lang, t } = useApp();
-  const [items, setItems] = useState<BreedingItem[]>(initialItems);
-  const [newAnimalId, setNewAnimalId] = useState("");
+  const { animals, updateAnimal } = useFarm();
+  const [selectedId, setSelectedId] = useState("");
   const [matingDate, setMatingDate] = useState("2026-12-08");
   const [gestationDays, setGestationDays] = useState(150);
 
+  const females = animals.filter((a) => a.gender === "female");
+  const tracked = animals.filter((a) => a.pregnant || a.weaned === false);
+
   const handleAddMating = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newAnimalId.trim()) return;
-    const idClean = newAnimalId.trim().toUpperCase();
-    const record: BreedingItem = {
-      id: `b-${Date.now()}`,
-      animalId: idClean,
-      animalNameAr: `حيوان ${idClean}`,
-      animalNameFr: `Animal ${idClean}`,
-      stageAr: `تزاوج مسجل (${matingDate})`,
-      stageFr: `Saillie (${matingDate})`,
-      remainingAr: `متبقي للإنجاب ~${gestationDays} يوماً`,
-      remainingFr: `Mise bas dans ~${gestationDays} j`,
-    };
-    setItems((prev) => [record, ...prev]);
-    setNewAnimalId("");
-  };
-
-  const handleWean = (id: string) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              weaned: true,
-              stageAr: "تم الفطام",
-              stageFr: "Sevré",
-              remainingAr: "مكتمل",
-              remainingFr: "Terminé",
-            }
-          : item
-      )
-    );
+    const targetId = (selectedId || females[0]?.id || "").toUpperCase();
+    if (!targetId) return;
+    updateAnimal(targetId, {
+      pregnant: true,
+      matingDate,
+      gestationDays,
+      statusAr: "حامل",
+      statusFr: "Gestante",
+    });
+    setSelectedId("");
   };
 
   return (
@@ -101,23 +38,27 @@ export default function BreedingPage() {
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
           {t(
             "متابعة وصول عمر ووقت التزاوج، العد التنازلي للإنجاب، تسجيل المواليد، ومواعيد الفطام.",
-            "Suivi de l'âge/fenêtre de reproduction, compte à rebours, naissances et sevrage."
+            "Suivi de la reproduction, compte à rebours de mise bas, naissances et sevrage."
           )}
         </p>
       </div>
 
-      {/* نموذج سريع لتسجيل تزاوج وحساب العد التنازلي للإنجاب */}
       <form
         onSubmit={handleAddMating}
         className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-4 dark:border-slate-800 dark:bg-slate-900"
       >
-        <input
-          type="text"
-          value={newAnimalId}
-          onChange={(e) => setNewAnimalId(e.target.value)}
-          placeholder={t("معرف الحيوان (مثال: Q-0021)", "ID animal (ex: Q-0021)")}
+        <select
+          value={selectedId}
+          onChange={(e) => setSelectedId(e.target.value)}
           className="rounded-xl border border-slate-300 bg-transparent px-3 py-2 text-xs dark:border-slate-700"
-        />
+        >
+          <option value="">{t("اختر الأنثى...", "Choisir femelle...")}</option>
+          {females.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.id} — {lang === "ar" ? f.nameAr : f.nameFr}
+            </option>
+          ))}
+        </select>
         <input
           type="date"
           value={matingDate}
@@ -130,7 +71,6 @@ export default function BreedingPage() {
           max={400}
           value={gestationDays}
           onChange={(e) => setGestationDays(Number(e.target.value) || 150)}
-          placeholder={t("مدة الحمل بالأيام", "Durée gestation (j)")}
           className="rounded-xl border border-slate-300 bg-transparent px-3 py-2 text-xs dark:border-slate-700"
         />
         <button
@@ -141,9 +81,8 @@ export default function BreedingPage() {
         </button>
       </form>
 
-      {/* قائمة المتابعات */}
       <div className="space-y-3">
-        {items.map((item) => (
+        {tracked.map((item) => (
           <div
             key={item.id}
             className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
@@ -151,24 +90,30 @@ export default function BreedingPage() {
             <div>
               <div className="flex items-center gap-2">
                 <Link
-                  href={`/animals/${item.animalId}`}
+                  href={`/animals/${item.id}`}
                   className="text-sm font-bold text-[#14532D] hover:underline dark:text-green-400"
                 >
-                  {lang === "ar" ? item.animalNameAr : item.animalNameFr} ({item.animalId})
+                  {lang === "ar" ? item.nameAr : item.nameFr} ({item.id})
                 </Link>
                 <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-300">
-                  {lang === "ar" ? item.remainingAr : item.remainingFr}
+                  {item.pregnant
+                    ? t(`حمل (${item.gestationDays ?? 150} يوم)`, `Gestation (${item.gestationDays ?? 150} j)`)
+                    : t("قرب الفطام", "Sevrage proche")}
                 </span>
               </div>
               <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                {lang === "ar" ? item.stageAr : item.stageFr}
+                {item.pregnant
+                  ? t(`تاريخ التزاوج: ${item.matingDate ?? "—"}`, `Date saillie : ${item.matingDate ?? "—"}`)
+                  : t("جاهز لتأكيد الفطام", "Prêt pour confirmation du sevrage")}
               </p>
             </div>
 
-            {typeof item.weaned === "boolean" && !item.weaned && (
+            {item.weaned === false && (
               <button
                 type="button"
-                onClick={() => handleWean(item.id)}
+                onClick={() =>
+                  updateAnimal(item.id, { weaned: true, statusAr: "مفطوم", statusFr: "Sevré" })
+                }
                 className="rounded-xl bg-[#16A34A] px-3 py-1.5 text-xs font-bold text-white"
               >
                 {t("تأكيد الفطام", "Confirmer sevrage")}

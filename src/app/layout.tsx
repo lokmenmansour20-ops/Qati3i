@@ -1,6 +1,7 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import "./globals.css";
 import { AppProvider } from "@/components/AppProvider";
+import { FarmDataProvider } from "@/components/FarmDataProvider";
 import { AppShell } from "@/components/AppShell";
 
 export const metadata: Metadata = {
@@ -17,7 +18,9 @@ export default function RootLayout({
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <body>
         <AppProvider>
-          <AppShell>{children}</AppShell>
+          <FarmDataProvider>
+            <AppShell>{children}</AppShell>
+          </FarmDataProvider>
         </AppProvider>
       </body>
     </html>

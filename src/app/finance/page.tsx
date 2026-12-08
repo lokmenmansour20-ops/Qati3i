@@ -2,13 +2,7 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/components/AppProvider";
-
-interface TxEntry {
-  id: string;
-  kind: "expense" | "income";
-  title: string;
-  millimes: bigint;
-}
+import { useFarm } from "@/components/FarmDataProvider";
 
 function formatMillimes(m: bigint): string {
   const zero = BigInt(0);
@@ -22,13 +16,10 @@ function formatMillimes(m: bigint): string {
 
 export default function FinancePage() {
   const { t } = useApp();
+  const { transactions, addTransaction } = useFarm();
   const [kind, setKind] = useState<"expense" | "income">("expense");
   const [title, setTitle] = useState("");
   const [millimesInput, setMillimesInput] = useState("45000");
-  const [entries, setEntries] = useState<TxEntry[]>([
-    { id: "f1", kind: "expense", title: "شراء علف مركز", millimes: BigInt(120000) },
-    { id: "f2", kind: "income", title: "بيع خروف", millimes: BigInt(450000) },
-  ]);
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,16 +31,16 @@ export default function FinancePage() {
       parsed = BigInt(0);
     }
     if (parsed <= BigInt(0)) return;
-    setEntries((prev) => [{ id: `f-${Date.now()}`, kind, title: title.trim(), millimes: parsed }, ...prev]);
+    addTransaction(kind, title.trim(), parsed);
     setTitle("");
   };
 
-  const totalIncome = entries
+  const totalIncome = transactions
     .filter((x) => x.kind === "income")
-    .reduce((acc, x) => acc + x.millimes, BigInt(0));
-  const totalExpense = entries
+    .reduce((acc, x) => acc + BigInt(x.millimes || "0"), BigInt(0));
+  const totalExpense = transactions
     .filter((x) => x.kind === "expense")
-    .reduce((acc, x) => acc + x.millimes, BigInt(0));
+    .reduce((acc, x) => acc + BigInt(x.millimes || "0"), BigInt(0));
   const net = totalIncome - totalExpense;
 
   return (
@@ -108,12 +99,15 @@ export default function FinancePage() {
       </form>
 
       <div className="space-y-2">
-        {entries.map((en) => (
+        {transactions.map((en) => (
           <div key={en.id} className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-3.5 text-xs dark:border-slate-800 dark:bg-slate-900">
-            <span>{en.title}</span>
+            <div>
+              <span className="font-medium">{en.title}</span>
+              <span className="ms-2 text-[11px] text-slate-400">{en.date}</span>
+            </div>
             <span className={`font-bold ${en.kind === "income" ? "text-[#16A34A]" : "text-[#D97706]"}`}>
               {en.kind === "income" ? "+" : "-"}
-              {formatMillimes(en.millimes)}
+              {formatMillimes(BigInt(en.millimes || "0"))}
             </span>
           </div>
         ))}

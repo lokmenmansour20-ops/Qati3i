@@ -2,17 +2,9 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/components/AppProvider";
+import { useFarm } from "@/components/FarmDataProvider";
 
-interface VetContact {
-  id: string;
-  nameAr: string;
-  nameFr: string;
-  regionAr: string;
-  regionFr: string;
-  phone: string;
-}
-
-const vets: VetContact[] = [
+const vets = [
   { id: "v1", nameAr: "د. كريم المنصوري", nameFr: "Dr Karim Mansouri", regionAr: "تطاوين", regionFr: "Tataouine", phone: "+216 75 840 112" },
   { id: "v2", nameAr: "د. سلمى بن عمر", nameFr: "Dr Salma Ben Omar", regionAr: "مدنين", regionFr: "Médenine", phone: "+216 75 642 309" },
   { id: "v3", nameAr: "د. أنيس الجلاصي", nameFr: "Dr Anis Jlassi", regionAr: "قابس", regionFr: "Gabès", phone: "+216 75 270 455" },
@@ -20,12 +12,10 @@ const vets: VetContact[] = [
 
 export default function HealthPage() {
   const { lang, t } = useApp();
+  const { healthLogs, addHealthLog } = useFarm();
   const [regionFilter, setRegionFilter] = useState("");
   const [animalTag, setAnimalTag] = useState("Q-0001");
   const [note, setNote] = useState("");
-  const [logs, setLogs] = useState([
-    { id: "h1", tag: "Q-0001", textAr: "لقاح وقائي موسمي — موعد التذكير بعد 90 يوماً", textFr: "Vaccin saisonnier — rappel dans 90 j" },
-  ]);
 
   const filteredVets = vets.filter((v) => {
     if (!regionFilter.trim()) return true;
@@ -33,13 +23,10 @@ export default function HealthPage() {
     return v.regionAr.toLowerCase().includes(q) || v.regionFr.toLowerCase().includes(q);
   });
 
-  const addLog = (e: React.FormEvent) => {
+  const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
     if (!note.trim()) return;
-    setLogs((prev) => [
-      { id: `h-${Date.now()}`, tag: animalTag.trim().toUpperCase() || "Q-0001", textAr: note.trim(), textFr: note.trim() },
-      ...prev,
-    ]);
+    addHealthLog(animalTag.trim().toUpperCase() || "Q-0001", note.trim());
     setNote("");
   };
 
@@ -55,7 +42,7 @@ export default function HealthPage() {
         </p>
       </div>
 
-      <form onSubmit={addLog} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-3 dark:border-slate-800 dark:bg-slate-900">
+      <form onSubmit={handleAdd} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-3 dark:border-slate-800 dark:bg-slate-900">
         <input
           type="text"
           value={animalTag}
@@ -76,10 +63,13 @@ export default function HealthPage() {
       </form>
 
       <div className="space-y-2">
-        {logs.map((l) => (
-          <div key={l.id} className="rounded-2xl border border-slate-200 bg-white p-3.5 text-xs dark:border-slate-800 dark:bg-slate-900">
-            <span className="font-bold text-[#16A34A]">[{l.tag}]</span>{" "}
-            <span>{lang === "ar" ? l.textAr : l.textFr}</span>
+        {healthLogs.map((l) => (
+          <div key={l.id} className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-3.5 text-xs dark:border-slate-800 dark:bg-slate-900">
+            <div>
+              <span className="font-bold text-[#16A34A]">[{l.animalId}]</span>{" "}
+              <span>{lang === "ar" ? l.noteAr : l.noteFr}</span>
+            </div>
+            <span className="text-[11px] text-slate-400">{l.date}</span>
           </div>
         ))}
       </div>

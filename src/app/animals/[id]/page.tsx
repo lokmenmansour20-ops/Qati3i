@@ -4,89 +4,35 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useApp } from "@/components/AppProvider";
-
-interface AnimalRecord {
-  id: string;
-  nameAr: string;
-  nameFr: string;
-  speciesAr: string;
-  speciesFr: string;
-  breedAr: string;
-  breedFr: string;
-  gender: "female" | "male";
-  ageAr: string;
-  ageFr: string;
-  statusAr: string;
-  statusFr: string;
-  motherId?: string;
-  fatherId?: string;
-  childrenIds: string[];
-  pregnant: boolean;
-  matingDate?: string;
-  daysLeftToBirth?: number;
-  lastHealthAr: string;
-  lastHealthFr: string;
-}
-
-const sampleAnimals: Record<string, AnimalRecord> = {
-  "Q-0001": {
-    id: "Q-0001",
-    nameAr: "نعجة 01",
-    nameFr: "Brebis 01",
-    speciesAr: "أغنام",
-    speciesFr: "Ovins",
-    breedAr: "برقي",
-    breedFr: "Barbarine",
-    gender: "female",
-    ageAr: "3 سنوات",
-    ageFr: "3 ans",
-    statusAr: "حامل",
-    statusFr: "Gestante",
-    motherId: "Q-0010",
-    fatherId: "Q-0004",
-    childrenIds: ["Q-0102", "Q-0103"],
-    pregnant: true,
-    matingDate: "2026-07-15",
-    daysLeftToBirth: 4,
-    lastHealthAr: "لقاح وقائي — منذ شهرين",
-    lastHealthFr: "Vaccin préventif — il y a 2 mois",
-  },
-  "Q-0004": {
-    id: "Q-0004",
-    nameAr: "كبش الفحل 04",
-    nameFr: "Bélier 04",
-    speciesAr: "أغنام",
-    speciesFr: "Ovins",
-    breedAr: "برقي",
-    breedFr: "Barbarine",
-    gender: "male",
-    ageAr: "4 سنوات",
-    ageFr: "4 ans",
-    statusAr: "نشط للتلقيح",
-    statusFr: "Actif",
-    childrenIds: ["Q-0001", "Q-0102"],
-    pregnant: false,
-    lastHealthAr: "فحص دوري سليم",
-    lastHealthFr: "Contrôle sain",
-  },
-};
+import { useFarm } from "@/components/FarmDataProvider";
 
 export default function AnimalDetailPage() {
   const params = useParams<{ id: string }>();
   const { lang, t } = useApp();
-  const rawId = params?.id || "Q-0001";
-  const base = sampleAnimals[rawId] || {
-    ...sampleAnimals["Q-0001"],
-    id: rawId,
-    nameAr: `حيوان ${rawId}`,
-    nameFr: `Animal ${rawId}`,
-  };
+  const { animals, updateAnimal, addAnimal, addHealthLog } = useFarm();
 
-  const [statusAr, setStatusAr] = useState(base.statusAr);
-  const [statusFr, setStatusFr] = useState(base.statusFr);
+  const rawId = decodeURIComponent(params?.id || "Q-0001").toUpperCase();
+  const animal = animals.find((a) => a.id.toUpperCase() === rawId);
+  const childrenAnimals = animals.filter(
+    (a) => a.motherId?.toUpperCase() === rawId || a.fatherId?.toUpperCase() === rawId
+  );
+
   const [partnerId, setPartnerId] = useState("");
   const [kinWarning, setKinWarning] = useState("");
   const [quickNote, setQuickNote] = useState("");
+
+  if (!animal) {
+    return (
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <p className="text-sm font-bold">
+          {t(`لم يتم العثور على الحيوان (${rawId})`, `Animal introuvable (${rawId})`)}
+        </p>
+        <Link href="/animals" className="inline-block text-xs font-semibold text-[#16A34A] hover:underline">
+          {t("← العودة إلى قائمة الحيوانات", "← Retour aux animaux")}
+        </Link>
+      </div>
+    );
+  }
 
   const handleCheckKinship = () => {
     const p = partnerId.trim().toUpperCase();
@@ -95,16 +41,16 @@ export default function AnimalDetailPage() {
       return;
     }
     const isDirectKin =
-      p === base.motherId ||
-      p === base.fatherId ||
-      base.childrenIds.includes(p) ||
-      p === base.id;
+      p === animal.motherId?.toUpperCase() ||
+      p === animal.fatherId?.toUpperCase() ||
+      childrenAnimals.some((c) => c.id.toUpperCase() === p) ||
+      p === animal.id.toUpperCase();
 
     if (isDirectKin) {
       setKinWarning(
         t(
           "تنبيه قرابة مباشرة: هذا الحيوان مرتبط مباشرة (والد/والدة أو ابن/ابنة أو نفس المعرف). يُنصح بمراجعة الاختيار قبل التزاوج.",
-          "Alerte parenté directe : lien parent/enfant ou même identifiant détecté. Vérifiez avant accouplement."
+          "Alerte parenté directe : lien parent/enfant ou même identifiant détecté."
         )
       );
     } else {
@@ -117,32 +63,44 @@ export default function AnimalDetailPage() {
     }
   };
 
-  const handleQuickAction = (labelAr: string, labelFr: string) => {
-    if (labelAr.includes("فطام")) {
-      setStatusAr("مفطوم / جاهز");
-      setStatusFr("Sevré");
-    }
-    setQuickNote(t(`تم تسجيل: ${labelAr}`, `Enregistré : ${labelFr}`));
+  const handleRecordBirth = () => {
+    const childId = `Q-${(animals.length + 110).toString().padStart(4, "0")}`;
+    addAnimal({
+      id: childId,
+      nameAr: `مولود ${childId}`,
+      nameFr: `Nouveau-né ${childId}`,
+      speciesAr: animal.speciesAr,
+      speciesFr: animal.speciesFr,
+      breedAr: animal.breedAr,
+      breedFr: animal.breedFr,
+      gender: "female",
+      birthDate: new Date().toISOString().slice(0, 10),
+      statusAr: "مولود جديد",
+      statusFr: "Nouveau-né",
+      motherId: animal.gender === "female" ? animal.id : undefined,
+      fatherId: animal.gender === "male" ? animal.id : undefined,
+      pregnant: false,
+      weaned: false,
+    });
+    updateAnimal(animal.id, { pregnant: false, statusAr: "مرضعة", statusFr: "Allaitante" });
+    setQuickNote(t(`تم تسجيل مولود جديد برقم ${childId}`, `Nouveau-né enregistré : ${childId}`));
   };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link
-            href="/animals"
-            className="text-xs font-semibold text-[#16A34A] hover:underline"
-          >
+          <Link href="/animals" className="text-xs font-semibold text-[#16A34A] hover:underline">
             {t("← العودة إلى قائمة الحيوانات", "← Retour aux animaux")}
           </Link>
           <h1 className="mt-1 text-2xl font-bold">
-            {lang === "ar" ? base.nameAr : base.nameFr}{" "}
-            <span className="text-sm font-normal text-slate-500">({base.id})</span>
+            {lang === "ar" ? animal.nameAr : animal.nameFr}{" "}
+            <span className="text-sm font-normal text-slate-500">({animal.id})</span>
           </h1>
         </div>
 
         <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-[#14532D] dark:bg-green-950 dark:text-green-300">
-          {lang === "ar" ? statusAr : statusFr}
+          {lang === "ar" ? animal.statusAr : animal.statusFr}
         </span>
       </div>
 
@@ -155,21 +113,28 @@ export default function AnimalDetailPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <button
           type="button"
-          onClick={() => handleQuickAction("ولادة جديدة", "Nouvelle naissance")}
+          onClick={handleRecordBirth}
           className="rounded-2xl bg-[#14532D] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#16A34A]"
         >
           {t("🐣 تسجيل ولادة", "🐣 Enregistrer naissance")}
         </button>
         <button
           type="button"
-          onClick={() => handleQuickAction("تم الفطام", "Sevrage effectué")}
+          onClick={() => {
+            updateAnimal(animal.id, { weaned: true, statusAr: "مفطوم", statusFr: "Sevré" });
+            setQuickNote(t("تم تسجيل الفطام بنجاح", "Sevrage enregistré"));
+          }}
           className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800"
         >
           {t("🍼 تسجيل فطام", "🍼 Enregistrer sevrage")}
         </button>
         <button
           type="button"
-          onClick={() => handleQuickAction("علاج / لقاح", "Soin / Vaccin")}
+          onClick={() => {
+            const msg = t("جرعة وقائية / فحص دوري", "Soin préventif / contrôle");
+            addHealthLog(animal.id, msg);
+            setQuickNote(t("تم تسجيل العلاج في السجل الصحي", "Soin ajouté au dossier"));
+          }}
           className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800"
         >
           {t("🩺 تسجيل علاج", "🩺 Enregistrer soin")}
@@ -177,8 +142,7 @@ export default function AnimalDetailPage() {
         <button
           type="button"
           onClick={() => {
-            setStatusAr("سليم");
-            setStatusFr("Sain");
+            updateAnimal(animal.id, { statusAr: "سليم", statusFr: "Sain" });
             setQuickNote(t("تم تحديث الحالة إلى سليم", "Statut mis à jour : Sain"));
           }}
           className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold transition hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800"
@@ -193,21 +157,21 @@ export default function AnimalDetailPage() {
           <dl className="grid grid-cols-2 gap-3 text-xs">
             <div>
               <dt className="text-slate-500">{t("النوع", "Espèce")}</dt>
-              <dd className="mt-0.5 font-semibold">{lang === "ar" ? base.speciesAr : base.speciesFr}</dd>
+              <dd className="mt-0.5 font-semibold">{lang === "ar" ? animal.speciesAr : animal.speciesFr}</dd>
             </div>
             <div>
               <dt className="text-slate-500">{t("السلالة", "Race")}</dt>
-              <dd className="mt-0.5 font-semibold">{lang === "ar" ? base.breedAr : base.breedFr}</dd>
+              <dd className="mt-0.5 font-semibold">{lang === "ar" ? animal.breedAr : animal.breedFr}</dd>
             </div>
             <div>
               <dt className="text-slate-500">{t("الجنس", "Sexe")}</dt>
               <dd className="mt-0.5 font-semibold">
-                {base.gender === "female" ? t("أنثى", "Femelle") : t("ذكر", "Mâle")}
+                {animal.gender === "female" ? t("أنثى", "Femelle") : t("ذكر", "Mâle")}
               </dd>
             </div>
             <div>
-              <dt className="text-slate-500">{t("العمر", "Âge")}</dt>
-              <dd className="mt-0.5 font-semibold">{lang === "ar" ? base.ageAr : base.ageFr}</dd>
+              <dt className="text-slate-500">{t("تاريخ الميلاد", "Date naissance")}</dt>
+              <dd className="mt-0.5 font-semibold">{animal.birthDate}</dd>
             </div>
           </dl>
         </section>
@@ -216,18 +180,16 @@ export default function AnimalDetailPage() {
           <h2 className="mb-3 text-base font-bold">
             {t("التكاثر والعد التنازلي للإنجاب", "Reproduction & Compte à rebours")}
           </h2>
-          {base.pregnant ? (
-            <div className="space-y-2 text-xs">
-              <div className="rounded-xl bg-amber-50 p-3 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-                <div className="font-bold">
-                  {t(
-                    `متبقي للولادة: ${base.daysLeftToBirth ?? 0} أيام`,
-                    `Jours restants avant mise bas : ${base.daysLeftToBirth ?? 0} j`
-                  )}
-                </div>
-                <div className="mt-1 opacity-80">
-                  {t(`تاريخ التزاوج: ${base.matingDate}`, `Date d'accouplement : ${base.matingDate}`)}
-                </div>
+          {animal.pregnant ? (
+            <div className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+              <div className="font-bold">
+                {t(
+                  `مدة الحمل المتوقعة: ${animal.gestationDays ?? 150} يوماً`,
+                  `Durée gestation prévue : ${animal.gestationDays ?? 150} j`
+                )}
+              </div>
+              <div className="mt-1 opacity-80">
+                {t(`تاريخ التزاوج: ${animal.matingDate ?? "—"}`, `Date d'accouplement : ${animal.matingDate ?? "—"}`)}
               </div>
             </div>
           ) : (
@@ -244,9 +206,9 @@ export default function AnimalDetailPage() {
           <div className="space-y-2 text-xs">
             <div>
               <span className="text-slate-500">{t("الأم: ", "Mère : ")}</span>
-              {base.motherId ? (
-                <Link href={`/animals/${base.motherId}`} className="font-semibold text-[#16A34A] hover:underline">
-                  {base.motherId}
+              {animal.motherId ? (
+                <Link href={`/animals/${animal.motherId}`} className="font-semibold text-[#16A34A] hover:underline">
+                  {animal.motherId}
                 </Link>
               ) : (
                 <span>—</span>
@@ -254,9 +216,9 @@ export default function AnimalDetailPage() {
             </div>
             <div>
               <span className="text-slate-500">{t("الأب: ", "Père : ")}</span>
-              {base.fatherId ? (
-                <Link href={`/animals/${base.fatherId}`} className="font-semibold text-[#16A34A] hover:underline">
-                  {base.fatherId}
+              {animal.fatherId ? (
+                <Link href={`/animals/${animal.fatherId}`} className="font-semibold text-[#16A34A] hover:underline">
+                  {animal.fatherId}
                 </Link>
               ) : (
                 <span>—</span>
@@ -264,15 +226,15 @@ export default function AnimalDetailPage() {
             </div>
             <div>
               <span className="text-slate-500">{t("المواليد: ", "Descendance : ")}</span>
-              {base.childrenIds.length > 0 ? (
+              {childrenAnimals.length > 0 ? (
                 <span className="inline-flex flex-wrap gap-2">
-                  {base.childrenIds.map((cid) => (
+                  {childrenAnimals.map((c) => (
                     <Link
-                      key={cid}
-                      href={`/animals/${cid}`}
+                      key={c.id}
+                      href={`/animals/${c.id}`}
                       className="rounded-lg bg-slate-100 px-2 py-0.5 font-semibold dark:bg-slate-800"
                     >
-                      {cid}
+                      {c.id}
                     </Link>
                   ))}
                 </span>
@@ -310,7 +272,7 @@ export default function AnimalDetailPage() {
           )}
           <div className="mt-4 border-t border-slate-200 pt-3 text-xs dark:border-slate-800">
             <span className="text-slate-500">{t("آخر سجل صحي: ", "Dernier soin : ")}</span>
-            <span className="font-semibold">{lang === "ar" ? base.lastHealthAr : base.lastHealthFr}</span>
+            <span className="font-semibold">{lang === "ar" ? animal.lastHealthAr : animal.lastHealthFr}</span>
           </div>
         </section>
       </div>

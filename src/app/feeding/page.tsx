@@ -2,31 +2,12 @@
 
 import React, { useState } from "react";
 import { useApp } from "@/components/AppProvider";
-
-interface StockItem {
-  id: string;
-  nameAr: string;
-  nameFr: string;
-  qtyKg: number;
-  minKg: number;
-}
+import { useFarm } from "@/components/FarmDataProvider";
 
 export default function FeedingPage() {
   const { lang, t } = useApp();
-  const [items, setItems] = useState<StockItem[]>([
-    { id: "s1", nameAr: "علف مركز", nameFr: "Aliment concentré", qtyKg: 180, minKg: 200 },
-    { id: "s2", nameAr: "تبن / قش", nameFr: "Paille / Foin", qtyKg: 950, minKg: 300 },
-  ]);
-  const [consumeKg, setConsumeKg] = useState(25);
-
-  const handleConsume = (id: string) => {
-    const amount = Math.max(1, Number(consumeKg) || 0);
-    setItems((prev) =>
-      prev.map((it) =>
-        it.id === id ? { ...it, qtyKg: Math.max(0, it.qtyKg - amount) } : it
-      )
-    );
-  };
+  const { feedStock, consumeFeed, restockFeed } = useFarm();
+  const [amountKg, setAmountKg] = useState(25);
 
   return (
     <div className="space-y-6">
@@ -41,18 +22,18 @@ export default function FeedingPage() {
       </div>
 
       <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-xs dark:border-slate-800 dark:bg-slate-900">
-        <label className="font-semibold">{t("كمية الاستهلاك (كغ):", "Consommation (kg) :")}</label>
+        <label className="font-semibold">{t("الكمية (كغ):", "Quantité (kg) :")}</label>
         <input
           type="number"
           min={1}
-          value={consumeKg}
-          onChange={(e) => setConsumeKg(Number(e.target.value))}
+          value={amountKg}
+          onChange={(e) => setAmountKg(Number(e.target.value) || 1)}
           className="w-28 rounded-xl border border-slate-300 bg-transparent px-3 py-1.5 dark:border-slate-700"
         />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        {items.map((it) => {
+        {feedStock.map((it) => {
           const isLow = it.qtyKg <= it.minKg;
           return (
             <div key={it.id} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
@@ -70,13 +51,22 @@ export default function FeedingPage() {
               <div className="mt-1 text-xs text-slate-500">
                 {t(`الحد الأدنى للتنبيه: ${it.minKg} كغ`, `Seuil minimum : ${it.minKg} kg`)}
               </div>
-              <button
-                type="button"
-                onClick={() => handleConsume(it.id)}
-                className="mt-4 rounded-xl bg-[#16A34A] px-3.5 py-2 text-xs font-bold text-white"
-              >
-                {t(`خصم ${consumeKg} كغ`, `Déduire ${consumeKg} kg`)}
-              </button>
+              <div className="mt-4 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => consumeFeed(it.id, amountKg)}
+                  className="rounded-xl bg-[#D97706] px-3.5 py-2 text-xs font-bold text-white"
+                >
+                  {t(`- خصم ${amountKg} كغ`, `- Consommer ${amountKg} kg`)}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => restockFeed(it.id, amountKg)}
+                  className="rounded-xl bg-[#16A34A] px-3.5 py-2 text-xs font-bold text-white"
+                >
+                  {t(`+ إضافة ${amountKg} كغ`, `+ Ajouter ${amountKg} kg`)}
+                </button>
+              </div>
             </div>
           );
         })}
