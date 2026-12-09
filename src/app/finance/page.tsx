@@ -70,7 +70,10 @@ export default function FinancePage() {
         </div>
       </div>
 
-      <form onSubmit={handleAdd} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-4 dark:border-slate-800 dark:bg-slate-900">
+      <form
+        onSubmit={handleAdd}
+        className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-4 dark:border-slate-800 dark:bg-slate-900"
+      >
         <select
           value={kind}
           onChange={(e) => setKind(e.target.value as "expense" | "income")}
@@ -100,7 +103,10 @@ export default function FinancePage() {
 
       <div className="space-y-2">
         {transactions.map((en) => (
-          <div key={en.id} className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-3.5 text-xs dark:border-slate-800 dark:bg-slate-900">
+          <div
+            key={en.id}
+            className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-3.5 text-xs dark:border-slate-800 dark:bg-slate-900"
+          >
             <div>
               <span className="font-medium">{en.title}</span>
               <span className="ms-2 text-[11px] text-slate-400">{en.date}</span>

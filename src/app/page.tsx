@@ -17,10 +17,11 @@ function formatMillimes(m: bigint): string {
 
 export default function Home() {
   const { lang, t } = useApp();
-  const { animals, feedStock, transactions, activities } = useFarm();
+  const { animals, feedStock, transactions, activities, farmerAccount, syncingCloud } = useFarm();
 
-  const totalAnimals = animals.length;
-  const pregnantCount = animals.filter((a) => a.pregnant).length;
+  const activeAnimals = animals.filter((a) => !a.sold && !a.dead);
+  const totalAnimals = activeAnimals.length;
+  const pregnantCount = activeAnimals.filter((a) => a.pregnant).length;
   const totalFeedKg = feedStock.reduce((sum, f) => sum + f.qtyKg, 0);
 
   const netMillimes = transactions.reduce((acc, tx) => {
@@ -31,9 +32,9 @@ export default function Home() {
   const stats = [
     {
       icon: "🐑",
-      label: t("إجمالي الحيوانات", "Total animaux"),
+      label: t("إجمالي الحيوانات النشطة", "Animaux actifs"),
       value: totalAnimals.toString(),
-      detail: t("مسجلة في المزرعة", "Enregistrés à la ferme"),
+      detail: t("في القطيع حالياً", "Actuellement au troupeau"),
       href: "/animals",
     },
     {
@@ -60,8 +61,8 @@ export default function Home() {
   ];
 
   const quickLinks = [
-    { icon: "🐑", title: t("إدارة القطيع", "Gérer le troupeau"), href: "/animals" },
-    { icon: "🐣", title: t("التكاثر والفطام", "Reproduction & Sevrage"), href: "/breeding" },
+    { icon: "📋", title: t("إدارة القطيع", "Gérer le troupeau"), href: "/animals" },
+    { icon: "🐑", title: t("التكاثر والفطام", "Reproduction & Sevrage"), href: "/breeding" },
     { icon: "🩺", title: t("الصحة ودليل البياطرة", "Santé & Vétos"), href: "/health" },
     { icon: "💰", title: t("تسجيل مصروف / بيع", "Saisir dépense / vente"), href: "/finance" },
   ];
@@ -74,10 +75,14 @@ export default function Home() {
             {t("لوحة متابعة المزرعة", "Tableau de bord de la ferme")}
           </h1>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {t(
-              "نظرة مباشرة ومبسطة على القطيع، التكاثر، الأعلاف، والحركة المالية.",
-              "Vue directe et simplifiée du troupeau, de la reproduction, des aliments et des finances."
-            )}
+            {farmerAccount
+              ? `${farmerAccount.farmName} (${farmerAccount.governorate})${
+                  syncingCloud ? ` • ${t("جاري المزامنة...", "Synchronisation...")}` : ""
+                }`
+              : t(
+                  "نظرة مباشرة ومبسطة على القطيع، التكاثر، الأعلاف، والحركة المالية.",
+                  "Vue directe et simplifiée du troupeau, de la reproduction, des aliments et des finances."
+                )}
           </p>
         </div>
 
@@ -89,7 +94,6 @@ export default function Home() {
         </Link>
       </div>
 
-      {/* بطاقات المؤشرات الحية */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((s) => (
           <Link
@@ -107,7 +111,6 @@ export default function Home() {
         ))}
       </div>
 
-      {/* اختصارات سريعة */}
       <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <h2 className="mb-3 text-base font-bold">{t("الوصول السريع", "Accès rapide")}</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -124,7 +127,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* آخر الأنشطة المسجلة */}
       <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <h2 className="mb-3 text-base font-bold">{t("آخر الأنشطة في المزرعة", "Activités récentes")}</h2>
         <div className="space-y-2.5">

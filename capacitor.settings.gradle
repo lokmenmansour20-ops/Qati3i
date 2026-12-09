@@ -1,0 +1,4 @@
+include ':app'
+project(':app').projectDir = new File('./app')
+
+apply from: 'capacitor.build.gradle'

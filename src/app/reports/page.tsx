@@ -54,7 +54,10 @@ export default function ReportsPage() {
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
           <h2 className="text-base font-bold">{t("تصدير نسخة احتياطية", "Exporter sauvegarde")}</h2>
           <p className="text-xs text-slate-500">
-            {t("احفظ جميع بيانات القطيع، التكاثر، الصحة، والمالية في ملف JSON.", "Sauvegardez tout le troupeau et les finances en JSON.")}
+            {t(
+              "احفظ جميع بيانات القطيع، التكاثر، الصحة، والمالية في ملف JSON.",
+              "Sauvegardez tout le troupeau et les finances en JSON."
+            )}
           </p>
           <div className="flex flex-wrap gap-2">
             <button

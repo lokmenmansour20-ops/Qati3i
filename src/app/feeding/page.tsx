@@ -36,7 +36,10 @@ export default function FeedingPage() {
         {feedStock.map((it) => {
           const isLow = it.qtyKg <= it.minKg;
           return (
-            <div key={it.id} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+            <div
+              key={it.id}
+              className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+            >
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-bold">{lang === "ar" ? it.nameAr : it.nameFr}</h2>
                 {isLow && (
