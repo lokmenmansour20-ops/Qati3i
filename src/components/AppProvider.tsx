@@ -26,37 +26,10 @@ interface AppContextType {
   t: (ar: string, fr: string) => string;
 }
 
-const initialNotifications: AppNotification[] = [
-  {
-    id: "n1",
-    titleAr: "موعد ولادة متوقع للنعجة Q-0001 بعد 4 أيام",
-    titleFr: "Mise bas prévue pour la brebis Q-0001 dans 4 jours",
-    timeAr: "منذ ساعة",
-    timeFr: "Il y a 1h",
-    read: false,
-    type: "breeding",
-  },
-  {
-    id: "n2",
-    titleAr: "موعد فطام الحمل Q-0102 خلال يومين",
-    titleFr: "Sevrage de l'agneau Q-0102 dans 2 jours",
-    timeAr: "اليوم 08:00",
-    timeFr: "Aujourd'hui 08:00",
-    read: false,
-    type: "breeding",
-  },
-  {
-    id: "n3",
-    titleAr: "انخفاض مخزون العلف المركز عن الحد الأدنى",
-    titleFr: "Stock d'aliment concentré sous le seuil minimum",
-    timeAr: "أمس",
-    timeFr: "Hier",
-    read: true,
-    type: "stock",
-  },
-];
+const initialNotifications: AppNotification[] = [];
 
 const listeners = new Set<() => void>();
+
 function subscribe(cb: () => void) {
   listeners.add(cb);
   return () => listeners.delete(cb);

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -28,6 +29,29 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { lang, setLang, theme, toggleTheme, notifications, unreadCount, markAllRead, t } = useApp();
   const [notifOpen, setNotifOpen] = useState(false);
+  const notifRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!notifOpen) return;
+    const handleOutsideClick = (event: MouseEvent | TouchEvent) => {
+      if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
+        setNotifOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("touchstart", handleOutsideClick);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("touchstart", handleOutsideClick);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [notifOpen]);
 
   const isDark = theme === "dark";
 
@@ -111,6 +135,7 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
             </button>
 
             <div className="relative">
+            <div ref={notifRef} className="relative">
               <button
                 type="button"
                 onClick={() => setNotifOpen((o) => !o)}
@@ -176,6 +201,7 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
                   </div>
                 </div>
               )}
+            </div>
             </div>
           </div>
         </div>
